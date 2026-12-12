@@ -1,0 +1,13 @@
+{
+  "name": "River Fit",
+  "short_name": "River Fit",
+  "description": "Membership, check-in, dan PT River Fit",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1b45",
+  "theme_color": "#0e1b45",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
