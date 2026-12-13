@@ -22,7 +22,7 @@ for (const f of fs.readdirSync(dir).sort()) {
 // Scenario tests
 const U = { owner: '00000000-0000-0000-0000-00000000000a', kasir: '00000000-0000-0000-0000-00000000000b', coach: '00000000-0000-0000-0000-00000000000c', mem: '00000000-0000-0000-0000-00000000000d', mgr:'00000000-0000-0000-0000-00000000000e' };
 await db.exec(`insert into auth.users values ('${U.owner}','ferry@riverfit.id'),('${U.kasir}','dewi@riverfit.id'),('${U.coach}','raka@riverfit.id'),('${U.mem}','rina@mail.com'),('${U.mgr}','hendra@riverfit.id');
-grant usage on schema public, private, extensions to authenticated; grant all on all tables in schema public to authenticated; grant usage on all sequences in schema public to authenticated;`);
+grant usage on schema extensions to authenticated; -- meniru Supabase baru: izin tabel HARUS datang dari migrasi`);
 const as = async (uid, sql, params=[]) => {
   await db.exec(`reset role; select set_config('test.uid','${uid}',false); set role authenticated;`);
   try { const r = await db.query(sql, params); return r.rows; } finally { await db.exec('reset role'); }
@@ -68,4 +68,5 @@ await t('hapus member ditolak', () => as(U.owner, `delete from persons returning
 await t('manager perpanjang PT ditolak (khusus owner)', () => as(U.mgr, `insert into addon_extensions(gym_id,subscription_id,days,reason,approved_by) values (private.my_gym_id(),(select id from addon_subscriptions limit 1),7,'sakit tipes surat dokter',private.my_staff_id()) returning id`), true);
 await t('owner perpanjang PT dalam masa membership', () => as(U.owner, `insert into addon_extensions(gym_id,subscription_id,days,reason,approved_by) values (private.my_gym_id(),(select id from addon_subscriptions where package_name_snapshot='PT 1 bulan'),7,'sakit tipes, surat dokter',private.my_staff_id()) returning id`));
 await t('tutup shift', () => as(U.kasir, `select public.shift_close(1250000,'aman')`));
+await t('rahasia QR tidak terbaca', () => as(U.owner, `select * from person_secrets`), true);
 await t('audit log tercatat', () => as(U.owner, `select count(*) from audit_log`));
