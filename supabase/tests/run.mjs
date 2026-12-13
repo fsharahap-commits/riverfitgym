@@ -67,6 +67,24 @@ await t('ubah nominal pembayaran ditolak', () => as(U.owner, `update payments se
 await t('hapus member ditolak', () => as(U.owner, `delete from persons returning id`), true);
 await t('manager perpanjang PT ditolak (khusus owner)', () => as(U.mgr, `insert into addon_extensions(gym_id,subscription_id,days,reason,approved_by) values (private.my_gym_id(),(select id from addon_subscriptions limit 1),7,'sakit tipes surat dokter',private.my_staff_id()) returning id`), true);
 await t('owner perpanjang PT dalam masa membership', () => as(U.owner, `insert into addon_extensions(gym_id,subscription_id,days,reason,approved_by) values (private.my_gym_id(),(select id from addon_subscriptions where package_name_snapshot='PT 1 bulan'),7,'sakit tipes, surat dokter',private.my_staff_id()) returning id`));
+// ===== POS + stok =====
+await t('owner impor produk', () => as(U.owner, `select public.product_import('[{"category":"Minuman","sku":"MNM-001","name":"Air mineral 600 ml","unit":"botol","cost_price":3000,"sell_price":6000,"initial_stock":10,"min_stock":3},{"category":"Suplemen","name":"Whey sachet","cost_price":15000,"sell_price":25000,"initial_stock":5}]'::jsonb)`));
+await t('impor ulang memperbarui harga, tidak dobel', () => as(U.owner, `select public.product_import('[{"name":"Air mineral 600 ml","sell_price":7000}]'::jsonb)`));
+await t('kasir tambah produk ditolak RLS', () => as(U.kasir, `insert into products(gym_id,category,name,sell_price) values (private.my_gym_id(),'X','Coba',1000) returning id`), true);
+await t('kasir tulis mutasi stok langsung ditolak', () => as(U.kasir, `insert into stock_moves(gym_id,product_id,qty,kind) values (private.my_gym_id(),(select id from products limit 1),100,'beli') returning id`), true);
+await t('kasir set PIN ditolak', () => as(U.kasir, `select public.set_my_pin('1234')`), true);
+await t('owner set PIN', () => as(U.owner, `select public.set_my_pin('2468')`));
+await t('POS jual 2 air + 1 whey', () => as(U.kasir, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'qty',2),jsonb_build_object('product_id',(select id from products where name like 'Whey%'),'qty',1)),0,'tunai')`));
+await t('stok berkurang (air 8, whey 4)', () => as(U.kasir, `select p.name, s.stock from products p join product_stock s on s.product_id=p.id order by p.name`));
+await t('POS melebihi stok ditolak', () => as(U.kasir, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Whey%'),'qty',9)),0,'tunai')`), true);
+await t('diskon 50% tanpa PIN ditolak', () => as(U.kasir, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'qty',2)),7000,'tunai')`), true);
+await t('diskon 50% PIN salah ditolak', () => as(U.kasir, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'qty',2)),7000,'tunai',null,null,'1111')`), true);
+await t('diskon 50% dengan PIN owner', () => as(U.kasir, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'qty',2)),7000,'qris_statis','ref-q',null,'2468')`));
+await t('owner pakai PIN sendiri ditolak', () => as(U.owner, `select public.shift_open(0)`).then(() => as(U.owner, `select public.pos_checkout(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'qty',2)),7000,'tunai',null,null,'2468')`)), true);
+await t('diskon tercatat di audit', () => as(U.owner, `select count(*) from audit_log where action='DISKON_DISETUJUI'`));
+await t('opname: air dihitung 5 (sistem 6)', () => as(U.kasir, `select public.stock_opname(jsonb_build_array(jsonb_build_object('product_id',(select id from products where name like 'Air%'),'counted',5)),'cek sore')`));
+await t('kasir barang masuk ditolak', () => as(U.kasir, `select public.stock_receive((select id from products limit 1),10)`), true);
+await t('owner barang masuk 24', () => as(U.owner, `select public.stock_receive((select id from products where name like 'Air%'),24,'beli grosir')`));
 await t('tutup shift', () => as(U.kasir, `select public.shift_close(1250000,'aman')`));
 await t('rahasia QR tidak terbaca', () => as(U.owner, `select * from person_secrets`), true);
 await t('audit log tercatat', () => as(U.owner, `select count(*) from audit_log`));

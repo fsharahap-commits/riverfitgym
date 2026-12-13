@@ -13,9 +13,11 @@ export const KASIR_NAV: NavGroup[] = [
     { href: "/kasir/checkin", label: "Check-in & check-out" },
     { href: "/kasir/member-baru", label: "Member baru" },
     { href: "/kasir/jual-paket", label: "Jual PT & kelas" },
+    { href: "/kasir/pos", label: "Kasir POS" },
+    { href: "/kasir/opname", label: "Opname stok" },
     { href: "/kasir/shift", label: "Shift & kas" },
   ]},
-  { group: "BERIKUTNYA", items: [soon("pos", "Kasir POS"), soon("trial", "Trial"), soon("wa", "WA klik hari ini"), soon("lapor", "Lapor kerusakan alat"), soon("ubah", "Ajukan perubahan data")] },
+  { group: "BERIKUTNYA", items: [soon("trial", "Trial"), soon("wa", "WA klik hari ini"), soon("lapor", "Lapor kerusakan alat"), soon("ubah", "Ajukan perubahan data")] },
 ];
 
 export const MANAGER_NAV: NavGroup[] = [
@@ -37,9 +39,10 @@ export function ownerNav(role: Role): NavGroup[] {
     ]},
     { group: "MASTER DATA", items: [
       { href: "/owner/paket", label: "Paket & harga" },
+      { href: "/owner/produk", label: "Produk & stok" },
       { href: "/owner/member", label: "Member" },
     ]},
-    { group: "BERIKUTNYA", items: [soon("persetujuan", "Persetujuan"), soon("maintenance", "Maintenance alat"), soon("produk", "Produk & stok"), soon("laporan", "Laporan"), soon("reset", "Reset data & go-live")] },
+    { group: "BERIKUTNYA", items: [soon("persetujuan", "Persetujuan"), soon("maintenance", "Maintenance alat"), soon("laporan", "Laporan"), soon("reset", "Reset data & go-live")] },
     { group: "OPERASIONAL", items: [{ href: "/kasir", label: "Meja depan" }, { href: "/manager", label: "Manager" }] },
   ];
 }

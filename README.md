@@ -7,7 +7,7 @@ Satu aplikasi Next.js untuk semua peran. Web dan mobile memakai kode dan databas
 | Owner / admin | `/owner` — dashboard, transaksi, pengguna & hak akses, paket & harga, member | Web |
 | Finance | `/owner` — dashboard dan transaksi saja | Web |
 | Manager | `/manager` — klien PT & kelas, jual PT & kelas | Web |
-| Supervisor, kasir | `/kasir` — dashboard, check-in QR, member baru, jual PT & kelas, shift & kas | Web (tablet/PC meja depan) |
+| Supervisor, kasir | `/kasir` — dashboard, check-in QR, member baru, jual PT & kelas, kasir POS, opname stok, shift & kas | Web (tablet/PC meja depan) |
 | Coach / PT | `/coach` — klien, sisa sesi, WhatsApp klien | HP (PWA) |
 | Member | `/member` — QR masuk dinamis, check-out mandiri, konfirmasi sesi PT, membership | HP (PWA) |
 
@@ -58,5 +58,8 @@ Menjalankan semua migrasi di Postgres lokal (PGlite), lalu menguji 36 skenario: 
 ## Sudah berjalan (fase 1)
 Login per peran, setup owner, pengguna & hak akses, paket & harga (membership basic dipisah dari PT/kelas), daftar member baru dengan foto + PT/kelas opsional, jual PT/kelas dengan perpanjangan membership otomatis, check-in QR dinamis 30 detik + cocokkan wajah, check-out mandiri / dibantu, shift kas dengan blind closing, dashboard owner, daftar transaksi & member, aplikasi member & coach.
 
+## Sudah berjalan (fase 2a)
+Kasir POS (stok tidak bisa minus, diskon >10% wajib PIN orang lain), opname stok, barang masuk, produk & stok owner + impor template Excel, PIN persetujuan di menu Kata sandi.
+
 ## Berikutnya (fase 2, sudah ada di prototipe)
-Kasir POS + produk & stok + impor Excel, trial, WA klik, waiver digital, lapor kerusakan + vendor, persetujuan perubahan data, jadwal kelas & booking, komisi/insentif per sesi, promo, cuti/transfer/refund, verifikasi mutasi bank, laporan & ekspor, reset data & go-live, tema gelap & bahasa EN/ID di semua layar, mode offline.
+Trial, WA klik, waiver digital, lapor kerusakan + vendor, persetujuan perubahan data, jadwal kelas & booking, komisi/insentif per sesi, promo, cuti/transfer/refund, verifikasi mutasi bank, laporan & ekspor, reset data & go-live, tema gelap & bahasa EN/ID di semua layar, mode offline.
