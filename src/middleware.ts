@@ -4,6 +4,13 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC = ["/login", "/auth"];
 
 export async function middleware(request: NextRequest) {
+  // Tanpa variabel Supabase, tampilkan petunjuk konfigurasi alih-alih error 500
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    if (request.nextUrl.pathname === "/konfigurasi") return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/konfigurasi";
+    return NextResponse.rewrite(url);
+  }
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
