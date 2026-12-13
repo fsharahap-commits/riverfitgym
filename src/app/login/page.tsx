@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { errMsg } from "@/lib/format";
@@ -19,6 +19,11 @@ export default function Login() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const t = T[lang];
+
+  useEffect(() => {
+    const e = new URLSearchParams(window.location.search).get("error");
+    if (e) setMsg({ ok: false, text: e });
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,7 +45,8 @@ export default function Login() {
         setMsg({ ok: true, text: t.sent });
       }
     } catch (err) {
-      setMsg({ ok: false, text: errMsg(err) });
+      const m = errMsg(err);
+      setMsg({ ok: false, text: /rate limit/i.test(m) ? "Batas kirim email Supabase tercapai (beberapa email per jam). Tunggu sekitar 1 jam, atau masuk dengan kata sandi." : /invalid login credentials/i.test(m) ? "Email atau kata sandi salah. Belum pernah membuat kata sandi? Masuk lewat link email, lalu buat kata sandi di menu Akun." : m });
     } finally {
       setBusy(false);
     }

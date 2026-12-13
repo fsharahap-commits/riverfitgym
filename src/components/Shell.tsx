@@ -41,7 +41,8 @@ export default function Shell({ nav, name, roleLabel, gym, children }: { nav: Na
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sun font-bold text-navy">{name.slice(0, 1).toUpperCase()}</div>
             <div className="flex-1 text-sm leading-tight"><strong className="text-white">{name}</strong><br /><span className="text-[#9daad0]">{roleLabel}</span></div>
           </div>
-          <SignOut className="mt-3 rounded-lg px-3 py-2 text-left text-sm text-[#9daad0] hover:bg-white/5" />
+          <Link href="/akun" className="mt-3 rounded-lg px-3 py-2 text-sm text-[#9daad0] hover:bg-white/5">Kata sandi</Link>
+          <SignOut className="rounded-lg px-3 py-2 text-left text-sm text-[#9daad0] hover:bg-white/5" />
         </nav>
         <details className="md:hidden ml-auto self-center pr-4">
           <summary className="cursor-pointer rounded-lg bg-white/10 px-3 py-2 text-sm text-white">Menu</summary>

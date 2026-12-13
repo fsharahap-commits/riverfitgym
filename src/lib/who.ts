@@ -5,12 +5,13 @@ export type Role = "owner" | "manager" | "finance" | "supervisor" | "cashier" | 
 export type Who =
   | { kind: "staff"; role: Role; staff_id: string; gym_id: string; branch_id: string | null; full_name: string; gym_name: string }
   | { kind: "member"; person_id: string; gym_id: string; full_name: string; status: string; gym_name: string }
-  | { kind: "none"; needs_setup?: boolean; email?: string };
+  | { kind: "none"; needs_setup?: boolean; email?: string; error?: string };
 
 export async function getWho(): Promise<Who> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("app_whoami");
-  if (error || !data) return { kind: "none" };
+  if (error) return { kind: "none", error: error.message };
+  if (!data) return { kind: "none" };
   return data as Who;
 }
 
